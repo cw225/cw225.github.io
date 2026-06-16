@@ -2,7 +2,7 @@
   {
     "title": "CIRCA 品牌识别系统",
     "description": "为未来科技初创公司打造的完整品牌识别系统。采用霓虹色彩搭配几何字体设计。",
-    "thumbnail": "/images/project1.png",
+    "thumbnail": "./images/project1.png",
     "type": "project",
     "url": "#",
     "year": "2024"
