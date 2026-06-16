@@ -7,6 +7,11 @@ interface WorkCardProps {
   index: number;
 }
 
+function getImagePath(path: string): string {
+  if (path.startsWith('http')) return path;
+  return __BASE_PATH__ + path.replace(/^\.\//, '');
+}
+
 export default function WorkCard({ work, index }: WorkCardProps) {
   const colors = ['cyber-cyan', 'cyber-pink', 'cyber-purple', 'cyber-yellow'];
   const colorClass = colors[index % colors.length];
@@ -34,7 +39,7 @@ export default function WorkCard({ work, index }: WorkCardProps) {
         
         <div className="relative aspect-square overflow-hidden cyber-card-inner">
           <motion.img
-            src={work.thumbnail}
+            src={getImagePath(work.thumbnail)}
             alt={work.title}
             className="w-full h-full object-cover"
             whileHover={{ scale: 1.1 }}

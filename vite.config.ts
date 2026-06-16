@@ -12,4 +12,7 @@ export default defineConfig({
     react(),
     tsconfigPaths()
   ],
+  define: {
+    __BASE_PATH__: JSON.stringify('/cyber-portal/')
+  }
 })

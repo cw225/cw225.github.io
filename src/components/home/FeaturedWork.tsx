@@ -2,6 +2,11 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import portfolioData from '../../data/portfolio.json';
 
+function getImagePath(path: string): string {
+  if (path.startsWith('http')) return path;
+  return __BASE_PATH__ + path.replace(/^\.\//, '');
+}
+
 export default function FeaturedWork() {
   const featuredWorks = portfolioData.slice(0, 2);
 
@@ -40,7 +45,7 @@ export default function FeaturedWork() {
                 <div className="cyber-scan-overlay" />
                 <div className="relative aspect-[16/10] overflow-hidden cyber-card-inner">
                   <motion.img
-                    src={work.thumbnail}
+                    src={getImagePath(work.thumbnail)}
                     alt={work.title}
                     className="w-full h-full object-cover"
                     whileHover={{ scale: 1.1 }}
