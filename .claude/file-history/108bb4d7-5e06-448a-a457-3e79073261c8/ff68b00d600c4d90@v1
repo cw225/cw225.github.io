@@ -1,0 +1,631 @@
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+from email.header import Header
+import logging
+from datetime import datetime
+import pandas as pd
+
+class EmailSender:
+    def __init__(self, config):
+        self.config = config
+
+    def send_daily_report(self, demands, stats):
+        """发送每日需求报告"""
+        try:
+            # 创建邮件对象
+            msg = MIMEMultipart('related')
+            msg['From'] = Header(self.config['sender_email'])
+            msg['To'] = ", ".join(self.config['recipients'])
+            msg['Subject'] = Header(f'【AI需求收集日报】{datetime.now().strftime("%Y年%m月%d日")} - 发现{len(demands)}个高价值需求', 'utf-8')
+
+            # 创建HTML内容
+            html_content = self._generate_html_content(demands, stats)
+            html_part = MIMEText(html_content, 'html', 'utf-8')
+            msg.attach(html_part)
+
+            # 发送邮件
+            with smtplib.SMTP(self.config['smtp_server'], self.config['smtp_port']) as server:
+                server.starttls()
+                server.login(self.config['sender_email'], self.config['email_password'])
+                server.send_message(msg)
+
+            logging.info("每日需求报告发送成功")
+            return True
+
+        except Exception as e:
+            logging.error(f"邮件发送失败: {e}")
+            return False
+
+    def send_agent_report(self, report_info, stats):
+        """发送Agent生成的智能报告"""
+        try:
+            # 创建邮件对象
+            msg = MIMEMultipart('related')
+            msg['From'] = Header(self.config['sender_email'])
+            msg['To'] = ", ".join(self.config['recipients'])
+            msg['Subject'] = Header(f'【AI需求智能分析报告】{datetime.now().strftime("%Y年%m月%d日")} - Agent已处理', 'utf-8')
+
+            # 创建HTML内容
+            html_content = self._generate_agent_html_content(report_info, stats)
+            html_part = MIMEText(html_content, 'html', 'utf-8')
+            msg.attach(html_part)
+
+            # 发送邮件
+            with smtplib.SMTP(self.config['smtp_server'], self.config['smtp_port']) as server:
+                server.starttls()
+                server.login(self.config['sender_email'], self.config['email_password'])
+                server.send_message(msg)
+
+            logging.info("Agent智能报告发送成功")
+            return True
+
+        except Exception as e:
+            logging.error(f"Agent报告发送失败: {e}")
+            return False
+
+    def send_error_report(self, error_info):
+        """发送错误报告邮件"""
+        try:
+            # 创建邮件对象
+            msg = MIMEMultipart()
+            msg['From'] = Header(self.config['sender_email'])
+            msg['To'] = ", ".join(self.config['recipients'])
+            msg['Subject'] = Header(f'【AI需求收集工具错误】{datetime.now().strftime("%Y年%m月%d日")}', 'utf-8')
+
+            # 创建HTML内容
+            html_content = self._generate_error_html_content(error_info)
+            html_part = MIMEText(html_content, 'html', 'utf-8')
+            msg.attach(html_part)
+
+            # 发送邮件
+            with smtplib.SMTP(self.config['smtp_server'], self.config['smtp_port']) as server:
+                server.starttls()
+                server.login(self.config['sender_email'], self.config['email_password'])
+                server.send_message(msg)
+
+            logging.info("错误报告发送成功")
+            return True
+
+        except Exception as e:
+            logging.error(f"错误报告发送失败: {e}")
+            return False
+
+    def _generate_html_content(self, demands, stats):
+        """生成HTML格式的邮件内容"""
+        html_template = f'''
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>AI需求收集日报</title>
+            <style>
+                body {{
+                    font-family: "Microsoft YaHei", Arial, sans-serif;
+                    line-height: 1.6;
+                    margin: 0;
+                    padding: 20px;
+                    background-color: #f5f5f5;
+                }}
+                .container {{
+                    max-width: 800px;
+                    margin: 0 auto;
+                    background-color: white;
+                    border-radius: 10px;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                    overflow: hidden;
+                }}
+                .header {{
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: white;
+                    padding: 30px;
+                    text-align: center;
+                }}
+                .header h1 {{
+                    margin: 0;
+                    font-size: 28px;
+                }}
+                .header p {{
+                    margin: 10px 0 0 0;
+                    opacity: 0.9;
+                }}
+                .stats {{
+                    display: flex;
+                    justify-content: space-around;
+                    padding: 20px;
+                    background-color: #f8f9fa;
+                    border-bottom: 1px solid #dee2e6;
+                }}
+                .stat-item {{
+                    text-align: center;
+                }}
+                .stat-number {{
+                    font-size: 24px;
+                    font-weight: bold;
+                    color: #495057;
+                }}
+                .stat-label {{
+                    font-size: 14px;
+                    color: #6c757d;
+                    margin-top: 5px;
+                }}
+                .content {{
+                    padding: 20px;
+                }}
+                .demand-item {{
+                    border: 1px solid #e9ecef;
+                    border-radius: 8px;
+                    margin-bottom: 15px;
+                    padding: 20px;
+                    background-color: #fff;
+                    transition: box-shadow 0.3s ease;
+                }}
+                .demand-item:hover {{
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                }}
+                .demand-title {{
+                    font-size: 18px;
+                    font-weight: bold;
+                    color: #212529;
+                    margin-bottom: 10px;
+                }}
+                .demand-meta {{
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 10px;
+                }}
+                .demand-count {{
+                    background-color: #28a745;
+                    color: white;
+                    padding: 4px 12px;
+                    border-radius: 20px;
+                    font-size: 14px;
+                }}
+                .demand-score {{
+                    background-color: #17a2b8;
+                    color: white;
+                    padding: 4px 12px;
+                    border-radius: 20px;
+                    font-size: 14px;
+                }}
+                .demand-platforms {{
+                    font-size: 14px;
+                    color: #6c757d;
+                    margin-top: 8px;
+                }}
+                .footer {{
+                    text-align: center;
+                    padding: 20px;
+                    background-color: #f8f9fa;
+                    color: #6c757d;
+                    font-size: 14px;
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <h1>AI需求收集日报</h1>
+                    <p>日期：{datetime.now().strftime("%Y年%m月%d日")}</p>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-number">{len(demands)}</div>
+                        <div class="stat-label">重复需求</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">{stats['collected_today']}</div>
+                        <div class="stat-label">今日采集</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">{stats['demands_today']}</div>
+                        <div class="stat-label">新增需求</div>
+                    </div>
+                </div>
+
+                <div class="content">
+                    <h2>🔥 热门需求排行</h2>
+        '''
+
+        # 添加需求列表
+        for i, demand in enumerate(demands[:20], 1):  # 只显示前20个
+            platforms = eval(demand.get('platforms', '[]'))
+            platforms_str = ', '.join(platforms)
+
+            html_template += f'''
+                    <div class="demand-item">
+                        <div class="demand-title">{i}. {demand.get('original_content', '未知需求')}</div>
+                        <div class="demand-meta">
+                            <span class="demand-count">出现次数: {demand.get('occurrence_count', 0)}次</span>
+                            <span class="demand-score">评分: {demand.get('commercial_score', 0):.1f}分</span>
+                        </div>
+                        <div class="demand-platforms">来源平台: {platforms_str}</div>
+                    </div>
+            '''
+
+        html_template += '''
+                </div>
+
+                <div class="footer">
+                    <p>AI需求收集工具 - 自动生成</p>
+                    <p>本报告由需求收集工具自动生成，每天定时发送</p>
+                </div>
+            </div>
+        </body>
+        </html>
+        '''
+
+        return html_template
+
+    def send_test_email(self):
+        """发送测试邮件"""
+        try:
+            msg = MIMEMultipart()
+            msg['From'] = Header(self.config['sender_email'])
+            msg['To'] = ", ".join(self.config['recipients'])
+            msg['Subject'] = Header('AI需求收集工具 - 测试邮件', 'utf-8')
+
+            content = """
+            <html>
+            <body>
+                <h2>测试邮件</h2>
+                <p>如果您收到这封邮件，说明邮件发送功能配置正确。</p>
+                <p>AI需求收集工具已准备就绪！</p>
+            </body>
+            </html>
+            """
+
+            msg.attach(MIMEText(content, 'html', 'utf-8'))
+
+            with smtplib.SMTP(self.config['smtp_server'], self.config['smtp_port']) as server:
+                server.starttls()
+                server.login(self.config['sender_email'], self.config['email_password'])
+                server.send_message(msg)
+
+            logging.info("测试邮件发送成功")
+            return True
+
+        except Exception as e:
+            logging.error(f"测试邮件发送失败: {e}")
+            return False
+
+    def _generate_agent_html_content(self, report_info, stats):
+        """生成Agent智能报告的HTML内容"""
+        html_template = f'''
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>AI需求智能分析报告</title>
+            <style>
+                body {{
+                    font-family: "Microsoft YaHei", Arial, sans-serif;
+                    line-height: 1.6;
+                    margin: 0;
+                    padding: 20px;
+                    background-color: #f5f5f5;
+                }}
+                .container {{
+                    max-width: 900px;
+                    margin: 0 auto;
+                    background-color: white;
+                    border-radius: 10px;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                    overflow: hidden;
+                }}
+                .header {{
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: white;
+                    padding: 30px;
+                    text-align: center;
+                }}
+                .header h1 {{
+                    margin: 0;
+                    font-size: 32px;
+                }}
+                .header p {{
+                    margin: 10px 0 0 0;
+                    opacity: 0.9;
+                }}
+                .stats {{
+                    display: flex;
+                    justify-content: space-around;
+                    padding: 20px;
+                    background-color: #f8f9fa;
+                    border-bottom: 1px solid #dee2e6;
+                }}
+                .stat-item {{
+                    text-align: center;
+                }}
+                .stat-number {{
+                    font-size: 28px;
+                    font-weight: bold;
+                    color: #495057;
+                }}
+                .stat-label {{
+                    font-size: 14px;
+                    color: #6c757d;
+                    margin-top: 5px;
+                }}
+                .content {{
+                    padding: 30px;
+                }}
+                .section {{
+                    margin-bottom: 30px;
+                }}
+                .section-title {{
+                    font-size: 24px;
+                    color: #212529;
+                    margin-bottom: 20px;
+                    padding-bottom: 10px;
+                    border-bottom: 2px solid #e9ecef;
+                }}
+                .demand-item {{
+                    border: 1px solid #e9ecef;
+                    border-radius: 8px;
+                    margin-bottom: 15px;
+                    padding: 20px;
+                    background-color: #fff;
+                    transition: box-shadow 0.3s ease;
+                }}
+                .demand-item:hover {{
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                }}
+                .demand-header {{
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 10px;
+                }}
+                .demand-title {{
+                    font-size: 20px;
+                    font-weight: bold;
+                    color: #212529;
+                }}
+                .priority-score {{
+                    background-color: #28a745;
+                    color: white;
+                    padding: 4px 12px;
+                    border-radius: 20px;
+                    font-size: 14px;
+                    font-weight: bold;
+                }}
+                .demand-meta {{
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                    gap: 15px;
+                    margin-bottom: 10px;
+                }}
+                .meta-item {{
+                    background-color: #f8f9fa;
+                    padding: 10px;
+                    border-radius: 5px;
+                }}
+                .meta-label {{
+                    font-size: 12px;
+                    color: #6c757d;
+                    margin-bottom: 5px;
+                }}
+                .meta-value {{
+                    font-weight: bold;
+                    color: #495057;
+                }}
+                .suggestions {{
+                    background-color: #e3f2fd;
+                    padding: 20px;
+                    border-radius: 8px;
+                    border-left: 4px solid #2196f3;
+                }}
+                .suggestions ul {{
+                    margin: 10px 0;
+                    padding-left: 20px;
+                }}
+                .suggestions li {{
+                    margin-bottom: 5px;
+                }}
+                .footer {{
+                    text-align: center;
+                    padding: 20px;
+                    background-color: #f8f9fa;
+                    color: #6c757d;
+                    font-size: 14px;
+                }}
+                .agent-badge {{
+                    background-color: #17a2b8;
+                    color: white;
+                    padding: 5px 15px;
+                    border-radius: 20px;
+                    font-size: 12px;
+                    display: inline-block;
+                    margin-bottom: 10px;
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <h1>AI需求智能分析报告</h1>
+                    <p>日期：{datetime.now().strftime("%Y年%m月%d日")}</p>
+                    <div class="agent-badge">✨ AI Agent已智能处理 ✨</div>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-number">{report_info.get('stats', {}).get('total_input', 0)}</div>
+                        <div class="stat-label">原始数据</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">{report_info.get('stats', {}).get('high_value_demands', 0)}</div>
+                        <div class="stat-label">高价值需求</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">{len(report_info.get('top_demands', []))}</div>
+                        <div class="stat-label">TOP优先级</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">{len(report_info.get('suggestions', []))}</div>
+                        <div class="stat-label">开发建议</div>
+                    </div>
+                </div>
+
+                <div class="content">
+                    <div class="section">
+                        <h2 class="section-title">🔥 TOP 5 高优先级需求</h2>
+        '''
+
+        # 添加TOP 5需求
+        for i, demand in enumerate(report_info.get('top_demands', [])[:5], 1):
+            html_template += f'''
+                    <div class="demand-item">
+                        <div class="demand-header">
+                            <div class="demand-title">{i}. {demand.get('category', '未知需求')}</div>
+                            <div class="priority-score">优先级: {demand.get('priority_score', 0):.2f}</div>
+                        </div>
+                        <div class="demand-meta">
+                            <div class="meta-item">
+                                <div class="meta-label">出现频次</div>
+                                <div class="meta-value">{demand.get('frequency', 0)}次</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">商业潜力</div>
+                                <div class="meta-value">{demand.get('commercial_potential', 0):.2f}</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">紧急程度</div>
+                                <div class="meta-value">{demand.get('urgency', 0):.2f}</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">实现难度</div>
+                                <div class="meta-value">{demand.get('implementation_difficulty', '未知')}</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">建议行动</div>
+                                <div class="meta-value">{demand.get('recommended_action', '未知')}</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">目标用户</div>
+                                <div class="meta-value">{demand.get('target_audience', '未知')}</div>
+                            </div>
+                        </div>
+                    </div>
+            '''
+
+        # 添加开发建议
+        html_template += '''
+                    </div>
+
+                    <div class="section">
+                        <h2 class="section-title">💡 开发建议</h2>
+                        <div class="suggestions">
+        '''
+
+        for suggestion in report_info.get('suggestions', []):
+            html_template += f'<ul><li>{suggestion}</li></ul>'
+
+        html_template += '''
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer">
+                    <p>AI需求收集工具 - Agent智能分析版本</p>
+                    <p>本报告由AI Agent自动生成，包含智能分析和决策建议</p>
+                </div>
+            </div>
+        </body>
+        </html>
+        '''
+
+        return html_template
+
+    def _generate_error_html_content(self, error_info):
+        """生成错误报告的HTML内容"""
+        return f'''
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>AI需求收集工具错误报告</title>
+            <style>
+                body {{
+                    font-family: "Microsoft YaHei", Arial, sans-serif;
+                    line-height: 1.6;
+                    margin: 0;
+                    padding: 20px;
+                    background-color: #f5f5f5;
+                }}
+                .container {{
+                    max-width: 600px;
+                    margin: 0 auto;
+                    background-color: white;
+                    border-radius: 10px;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                    overflow: hidden;
+                }}
+                .header {{
+                    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+                    color: white;
+                    padding: 30px;
+                    text-align: center;
+                }}
+                .header h1 {{
+                    margin: 0;
+                    font-size: 28px;
+                }}
+                .content {{
+                    padding: 30px;
+                }}
+                .error-item {{
+                    background-color: #f8d7da;
+                    border: 1px solid #f5c6cb;
+                    border-radius: 5px;
+                    padding: 15px;
+                    margin-bottom: 15px;
+                }}
+                .error-title {{
+                    color: #721c24;
+                    font-weight: bold;
+                    margin-bottom: 10px;
+                }}
+                .error-time {{
+                    color: #6c757d;
+                    font-size: 14px;
+                    margin-bottom: 10px;
+                }}
+                .footer {{
+                    text-align: center;
+                    padding: 20px;
+                    background-color: #f8f9fa;
+                    color: #6c757d;
+                    font-size: 14px;
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <h1>🚨 AI需求收集工具错误</h1>
+                </div>
+                <div class="content">
+                    <div class="error-item">
+                        <div class="error-title">错误信息</div>
+                        <div class="error-time">发生时间: {error_info.get('time', '未知')}</div>
+                        <div>{error_info.get('error', '未知错误')}</div>
+                    </div>
+                    <p>请检查日志文件以获取更多详细信息。</p>
+                </div>
+                <div class="footer">
+                    <p>AI需求收集工具 - 自动监控</p>
+                </div>
+            </div>
+        </body>
+        </html>
+        '''
+
+        except Exception as e:
+            logging.error(f"测试邮件发送失败: {e}")
+            return False
+if __name__ == '__main__':
+    pass

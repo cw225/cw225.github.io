@@ -1,0 +1,12 @@
+[
+  { "name": "品牌识别", "category": "设计", "level": 95 },
+  { "name": "排版设计", "category": "设计", "level": 90 },
+  { "name": "UI/UX", "category": "设计", "level": 85 },
+  { "name": "插画设计", "category": "设计", "level": 80 },
+  { "name": "HTML/CSS", "category": "代码", "level": 85 },
+  { "name": "JavaScript", "category": "代码", "level": 70 },
+  { "name": "React", "category": "代码", "level": 65 },
+  { "name": "Blender", "category": "3D", "level": 75 },
+  { "name": "Cinema 4D", "category": "3D", "level": 70 },
+  { "name": "动态设计", "category": "动效", "level": 85 }
+]

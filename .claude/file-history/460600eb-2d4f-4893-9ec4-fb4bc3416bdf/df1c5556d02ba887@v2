@@ -1,0 +1,230 @@
+import sqlite3
+import os
+from datetime import datetime
+import logging
+
+class Database:
+    def __init__(self, db_path):
+        self.db_path = db_path
+        self.ensure_db_exists()
+        self.init_tables()
+
+    def ensure_db_exists(self):
+        """确保数据库目录存在"""
+        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+
+    def init_tables(self):
+        """初始化数据库表"""
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+
+        # 原始数据表
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS raw_data (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                platform TEXT NOT NULL,
+                content TEXT NOT NULL,
+                author TEXT,
+                publish_date DATETIME,
+                create_time DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+
+        # 需求表
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS demands (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                normalized_content TEXT NOT NULL,
+                original_content TEXT NOT NULL,
+                occurrence_count INTEGER DEFAULT 1,
+                commercial_score REAL DEFAULT 0,
+                first_occurrence DATETIME,
+                last_occurrence DATETIME,
+                platforms TEXT,
+                status DEFAULT 'active'
+            )
+        ''')
+
+        # 需求历史记录表
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS demand_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                demand_id INTEGER,
+                platform TEXT,
+                source_content TEXT,
+                recorded_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (demand_id) REFERENCES demands(id)
+            )
+        ''')
+
+        # 日志表
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                level TEXT DEFAULT 'INFO',
+                message TEXT,
+                module TEXT,
+                create_time DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+
+        conn.commit()
+        conn.close()
+
+    def add_raw_data(self, platform, content, author=None, publish_date=None):
+        """添加原始数据"""
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+
+        cursor.execute('''
+            INSERT INTO raw_data (platform, content, author, publish_date)
+            VALUES (?, ?, ?, ?)
+        ''', (platform, content, author, publish_date))
+
+        conn.commit()
+        conn.close()
+
+    def get_raw_data(self, platform=None, limit=100):
+        """获取原始数据"""
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+
+        if platform:
+            cursor.execute('''
+                SELECT * FROM raw_data
+                WHERE platform = ?
+                ORDER BY create_time DESC
+                LIMIT ?
+            ''', (platform, limit))
+        else:
+            cursor.execute('''
+                SELECT * FROM raw_data
+                ORDER BY create_time DESC
+                LIMIT ?
+            ''', (limit,))
+
+        columns = [desc[0] for desc in cursor.description]
+        results = [dict(zip(columns, row)) for row in cursor.fetchall()]
+
+        conn.close()
+        return results
+
+    def add_demand(self, normalized_content, original_content, platform, score=0):
+        """添加需求"""
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+
+        # 检查是否已存在相同的需求
+        cursor.execute('''
+            SELECT id, occurrence_count, platforms FROM demands
+            WHERE normalized_content = ?
+        ''', (normalized_content,))
+
+        result = cursor.fetchone()
+
+        if result:
+            # 更新现有需求
+            demand_id, count, platforms = result
+            new_count = count + 1
+            new_platforms = self._update_platforms(platforms, platform)
+
+            cursor.execute('''
+                UPDATE demands
+                SET occurrence_count = ?,
+                    last_occurrence = ?,
+                    platforms = ?,
+                    commercial_score = MAX(commercial_score, ?)
+                WHERE id = ?
+            ''', (new_count, datetime.now(), new_platforms, score, demand_id))
+
+            # 添加到历史记录
+            cursor.execute('''
+                INSERT INTO demand_history (demand_id, platform, source_content)
+                VALUES (?, ?, ?)
+            ''', (demand_id, platform, original_content))
+
+        else:
+            # 创建新需求
+            cursor.execute('''
+                INSERT INTO demands (
+                    normalized_content,
+                    original_content,
+                    first_occurrence,
+                    last_occurrence,
+                    platforms,
+                    commercial_score
+                ) VALUES (?, ?, ?, ?, ?, ?)
+            ''', (
+                normalized_content,
+                original_content,
+                datetime.now(),
+                datetime.now(),
+                platform,
+                score
+            ))
+
+            demand_id = cursor.lastrowid
+
+            # 添加到历史记录
+            cursor.execute('''
+                INSERT INTO demand_history (demand_id, platform, source_content)
+                VALUES (?, ?, ?)
+            ''', (demand_id, platform, original_content))
+
+        conn.commit()
+        conn.close()
+
+    def get_repeated_demands(self, min_count=10):
+        """获取重复出现的需求"""
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+
+        cursor.execute('''
+            SELECT * FROM demands
+            WHERE occurrence_count >= ?
+            ORDER BY occurrence_count DESC
+        ''', (min_count,))
+
+        columns = [desc[0] for desc in cursor.description]
+        results = [dict(zip(columns, row)) for row in cursor.fetchall()]
+
+        conn.close()
+        return results
+
+    def _update_platforms(self, platforms_str, new_platform):
+        """更新平台列表"""
+        try:
+            platforms = eval(platforms_str) if platforms_str else []
+            if new_platform not in platforms:
+                platforms.append(new_platform)
+            return str(platforms)
+        except:
+            return str([new_platform])
+
+    def get_daily_stats(self):
+        """获取每日统计"""
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+
+        today = datetime.now().date()
+
+        # 今日采集的数据量
+        cursor.execute('''
+            SELECT COUNT(*) FROM raw_data
+            WHERE DATE(create_time) = ?
+        ''', (today,))
+        collected_today = cursor.fetchone()[0]
+
+        # 今日发现的重复需求
+        cursor.execute('''
+            SELECT COUNT(*) FROM demands
+            WHERE DATE(last_occurrence) = ?
+        ''', (today,))
+        demands_today = cursor.fetchone()[0]
+
+        conn.close()
+
+        return {
+            'collected_today': collected_today,
+            'demands_today': demands_today
+        }

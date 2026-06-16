@@ -1,0 +1,36 @@
+export interface Experience {
+  date: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  icon: string;
+}
+
+export interface PortfolioItem {
+  title: string;
+  description: string;
+  thumbnail: string;
+  type: 'project' | 'bilibili' | 'douyin';
+  url: string;
+  year: string;
+}
+
+export interface SocialLink {
+  name: string;
+  icon: string;
+  url: string;
+}
+
+export interface PersonalInfo {
+  name: string;
+  avatar: string;
+  title: string;
+  bio: string;
+  email: string;
+}
+
+export interface Skill {
+  name: string;
+  category: string;
+  level: number;
+}

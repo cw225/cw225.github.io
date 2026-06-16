@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p \"E:\\\\claude\\\\projects\\\\ai-media-designer\")",
+      "Bash(env)",
+      "Bash(cp \"C:\\\\Users\\\\陈鸿\\\\.claude\\\\settings.json\" \"E:\\\\claude\\\\.claude\\\\settings.json\" && echo \"配置文件同步完成\")",
+      "Bash(echo \"=== 检查临时文件和缓存 ===\" && echo \"当前会话可能产生的临时文件：\" && echo \"工作目录：\" && pwd && echo -e \"\\\\n检查是否有临时文件在其他位置：\" && ls -la \"/tmp\" 2>/dev/null | grep -i claude || echo \"未发现/tmp下的claude文件\" && ls -la \"/var/tmp\" 2>/dev/null | grep -i claude || echo \"未发现/var/tmp下的claude文件\")",
+      "Read(//var/**)",
+      "Bash(echo \"检查Windows临时目录：\" && ls -la \"C:\\\\Users\\\\陈鸿\\\\AppData\\\\Local\\\\Temp\" | grep -i claude | head -5)",
+      "Read(//c/Users/陈鸿/AppData/Local/Temp/**)",
+      "Skill(update-config)",
+      "Skill(update-config:*)"
+    ],
+    "additionalDirectories": [
+      "E:\\claude\\projects",
+      "C:\\Users\\陈鸿\\.claude",
+      "e:\\clalude"
+    ]
+  }
+}

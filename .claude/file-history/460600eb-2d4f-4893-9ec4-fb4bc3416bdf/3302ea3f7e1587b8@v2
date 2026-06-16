@@ -1,0 +1,238 @@
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+from email.header import Header
+import logging
+from datetime import datetime
+import pandas as pd
+
+class EmailSender:
+    def __init__(self, config):
+        self.config = config
+
+    def send_daily_report(self, demands, stats):
+        """发送每日需求报告"""
+        try:
+            # 创建邮件对象
+            msg = MIMEMultipart('related')
+            msg['From'] = Header(self.config['sender_email'])
+            msg['To'] = ", ".join(self.config['recipients'])
+            msg['Subject'] = Header(f'【AI需求收集日报】{datetime.now().strftime("%Y年%m月%d日")} - 发现{len(demands)}个高价值需求', 'utf-8')
+
+            # 创建HTML内容
+            html_content = self._generate_html_content(demands, stats)
+            html_part = MIMEText(html_content, 'html', 'utf-8')
+            msg.attach(html_part)
+
+            # 发送邮件
+            with smtplib.SMTP(self.config['smtp_server'], self.config['smtp_port']) as server:
+                server.starttls()
+                server.login(self.config['sender_email'], self.config['email_password'])
+                server.send_message(msg)
+
+            logging.info("每日需求报告发送成功")
+            return True
+
+        except Exception as e:
+            logging.error(f"邮件发送失败: {e}")
+            return False
+
+    def _generate_html_content(self, demands, stats):
+        """生成HTML格式的邮件内容"""
+        html_template = f'''
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>AI需求收集日报</title>
+            <style>
+                body {{
+                    font-family: "Microsoft YaHei", Arial, sans-serif;
+                    line-height: 1.6;
+                    margin: 0;
+                    padding: 20px;
+                    background-color: #f5f5f5;
+                }}
+                .container {{
+                    max-width: 800px;
+                    margin: 0 auto;
+                    background-color: white;
+                    border-radius: 10px;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                    overflow: hidden;
+                }}
+                .header {{
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: white;
+                    padding: 30px;
+                    text-align: center;
+                }}
+                .header h1 {{
+                    margin: 0;
+                    font-size: 28px;
+                }}
+                .header p {{
+                    margin: 10px 0 0 0;
+                    opacity: 0.9;
+                }}
+                .stats {{
+                    display: flex;
+                    justify-content: space-around;
+                    padding: 20px;
+                    background-color: #f8f9fa;
+                    border-bottom: 1px solid #dee2e6;
+                }}
+                .stat-item {{
+                    text-align: center;
+                }}
+                .stat-number {{
+                    font-size: 24px;
+                    font-weight: bold;
+                    color: #495057;
+                }}
+                .stat-label {{
+                    font-size: 14px;
+                    color: #6c757d;
+                    margin-top: 5px;
+                }}
+                .content {{
+                    padding: 20px;
+                }}
+                .demand-item {{
+                    border: 1px solid #e9ecef;
+                    border-radius: 8px;
+                    margin-bottom: 15px;
+                    padding: 20px;
+                    background-color: #fff;
+                    transition: box-shadow 0.3s ease;
+                }}
+                .demand-item:hover {{
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                }}
+                .demand-title {{
+                    font-size: 18px;
+                    font-weight: bold;
+                    color: #212529;
+                    margin-bottom: 10px;
+                }}
+                .demand-meta {{
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 10px;
+                }}
+                .demand-count {{
+                    background-color: #28a745;
+                    color: white;
+                    padding: 4px 12px;
+                    border-radius: 20px;
+                    font-size: 14px;
+                }}
+                .demand-score {{
+                    background-color: #17a2b8;
+                    color: white;
+                    padding: 4px 12px;
+                    border-radius: 20px;
+                    font-size: 14px;
+                }}
+                .demand-platforms {{
+                    font-size: 14px;
+                    color: #6c757d;
+                    margin-top: 8px;
+                }}
+                .footer {{
+                    text-align: center;
+                    padding: 20px;
+                    background-color: #f8f9fa;
+                    color: #6c757d;
+                    font-size: 14px;
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <h1>AI需求收集日报</h1>
+                    <p>日期：{datetime.now().strftime("%Y年%m月%d日")}</p>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-number">{len(demands)}</div>
+                        <div class="stat-label">重复需求</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">{stats['collected_today']}</div>
+                        <div class="stat-label">今日采集</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">{stats['demands_today']}</div>
+                        <div class="stat-label">新增需求</div>
+                    </div>
+                </div>
+
+                <div class="content">
+                    <h2>🔥 热门需求排行</h2>
+        '''
+
+        # 添加需求列表
+        for i, demand in enumerate(demands[:20], 1):  # 只显示前20个
+            platforms = eval(demand.get('platforms', '[]'))
+            platforms_str = ', '.join(platforms)
+
+            html_template += f'''
+                    <div class="demand-item">
+                        <div class="demand-title">{i}. {demand.get('original_content', '未知需求')}</div>
+                        <div class="demand-meta">
+                            <span class="demand-count">出现次数: {demand.get('occurrence_count', 0)}次</span>
+                            <span class="demand-score">评分: {demand.get('commercial_score', 0):.1f}分</span>
+                        </div>
+                        <div class="demand-platforms">来源平台: {platforms_str}</div>
+                    </div>
+            '''
+
+        html_template += '''
+                </div>
+
+                <div class="footer">
+                    <p>AI需求收集工具 - 自动生成</p>
+                    <p>本报告由需求收集工具自动生成，每天定时发送</p>
+                </div>
+            </div>
+        </body>
+        </html>
+        '''
+
+        return html_template
+
+    def send_test_email(self):
+        """发送测试邮件"""
+        try:
+            msg = MIMEMultipart()
+            msg['From'] = Header(self.config['sender_email'])
+            msg['To'] = ", ".join(self.config['recipients'])
+            msg['Subject'] = Header('AI需求收集工具 - 测试邮件', 'utf-8')
+
+            content = """
+            <html>
+            <body>
+                <h2>测试邮件</h2>
+                <p>如果您收到这封邮件，说明邮件发送功能配置正确。</p>
+                <p>AI需求收集工具已准备就绪！</p>
+            </body>
+            </html>
+            """
+
+            msg.attach(MIMEText(content, 'html', 'utf-8'))
+
+            with smtplib.SMTP(self.config['smtp_server'], self.config['smtp_port']) as server:
+                server.starttls()
+                server.login(self.config['sender_email'], self.config['email_password'])
+                server.send_message(msg)
+
+            logging.info("测试邮件发送成功")
+            return True
+
+        except Exception as e:
+            logging.error(f"测试邮件发送失败: {e}")
+            return False

@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+import os
+import sys
+import logging
+import schedule
+import time
+from datetime import datetime
+import argparse
+
+# 导入自定义模块
+from config import Config
+from database import Database
+from data_collector import DataCollector
+from demand_analyzer import DemandAnalyzer
+from email_sender import EmailSender
+
+def setup_logging(config):
+    """设置日志"""
+    os.makedirs(os.path.dirname(config.LOG_CONFIG['file']), exist_ok=True)
+
+    logging.basicConfig(
+        level=getattr(logging, config.LOG_CONFIG['level']),
+        format='%(asctime)s - %(levelname)s - %(message)s',
+        handlers=[
+            logging.FileHandler(config.LOG_CONFIG['file'], encoding='utf-8'),
+            logging.StreamHandler(sys.stdout)
+        ]
+    )
+
+def collect_data_job():
+    """数据采集任务"""
+    try:
+        logging.info("=== 开始执行数据采集任务 ===")
+
+        # 初始化组件
+        config = Config()
+        db = Database(config.DB_PATH)
+        collector = DataCollector(db)
+
+        # 执行采集
+        collector.collect_all()
+
+        logging.info("=== 数据采集任务完成 ===")
+
+    except Exception as e:
+        logging.error(f"数据采集任务失败: {e}")
+
+def analyze_demand_job():
+    """需求分析任务"""
+    try:
+        logging.info("=== 开始执行需求分析任务 ===")
+
+        # 初始化组件
+        config = Config()
+        db = Database(config.DB_PATH)
+        analyzer = DemandAnalyzer(db)
+
+        # 执行分析
+        demands = analyzer.analyze_demands()
+
+        logging.info(f"=== 需求分析任务完成，发现 {len(demands)} 个需求 ===")
+
+    except Exception as e:
+        logging.error(f"需求分析任务失败: {e}")
+
+def send_email_job():
+    """发送邮件任务"""
+    try:
+        logging.info("=== 开始执行邮件发送任务 ===")
+
+        # 初始化组件
+        config = Config()
+        db = Database(config.DB_PATH)
+        email_sender = EmailSender(config.EMAIL_CONFIG)
+
+        # 获取统计数据
+        stats = db.get_daily_stats()
+
+        # 获取重复需求
+        demands = db.get_repeated_demands(config.DEMAND_CONFIG['min_occurrence'])
+
+        # 发送邮件
+        if demands:
+            success = email_sender.send_daily_report(demands, stats)
+            if success:
+                logging.info("=== 邮件发送任务完成 ===")
+            else:
+                logging.error("邮件发送失败")
+        else:
+            logging.info("今日没有发现重复需求，不发送邮件")
+
+    except Exception as e:
+        logging.error(f"邮件发送任务失败: {e}")
+
+def full_job():
+    """完整任务"""
+    try:
+        logging.info("=== 开始执行完整任务 ===")
+
+        # 数据采集
+        collect_data_job()
+
+        # 需求分析
+        analyze_demand_job()
+
+        # 发送邮件
+        send_email_job()
+
+        logging.info("=== 完整任务执行完毕 ===")
+
+    except Exception as e:
+        logging.error(f"完整任务执行失败: {e}")
+
+def setup_scheduler(config):
+    """设置定时任务"""
+    # 每天8点执行完整任务
+    schedule.every().day.at(config.COLLECTION_CONFIG['collect_time']).do(full_job)
+
+    # 每30分钟检查一次是否有需要处理的数据
+    schedule.every(30).minutes.do(check_and_process_data)
+
+def check_and_process_data():
+    """检查并处理数据"""
+    try:
+        config = Config()
+        db = Database(config.DB_PATH)
+
+        # 检查是否有今天采集的数据
+        stats = db.get_daily_stats()
+        if stats['collected_today'] > 0:
+            # 如果有数据但还没有分析，则进行分析
+            analyze_demand_job()
+
+            # 如果有重复需求，发送邮件
+            demands = db.get_repeated_demands(config.DEMAND_CONFIG['min_occurrence'])
+            if demands:
+                email_sender = EmailSender(config.EMAIL_CONFIG)
+                email_sender.send_daily_report(demands, stats)
+
+    except Exception as e:
+        logging.error(f"检查数据任务失败: {e}")
+
+def run_scheduler():
+    """运行定时任务调度器"""
+    logging.info("启动定时任务调度器...")
+
+    while True:
+        schedule.run_pending()
+        time.sleep(60)  # 每分钟检查一次
+
+def test_mode():
+    """测试模式"""
+    logging.info("=== 进入测试模式 ===")
+
+    config = Config()
+    db = Database(config.DB_PATH)
+
+    # 测试数据库连接
+    logging.info("测试数据库连接...")
+    stats = db.get_daily_stats()
+    logging.info(f"数据库统计: {stats}")
+
+    # 测试邮件发送
+    logging.info("测试邮件发送...")
+    email_sender = EmailSender(config.EMAIL_CONFIG)
+    email_sender.send_test_email()
+
+    # 执行一次完整任务
+    full_job()
+
+def main():
+    parser = argparse.ArgumentParser(description='AI需求收集工具')
+    parser.add_argument('--mode', choices=['normal', 'test'], default='normal',
+                      help='运行模式: normal-正常模式, test-测试模式')
+    parser.add_argument('--task', choices=['collect', 'analyze', 'email', 'full'],
+                      help='执行指定任务')
+
+    args = parser.parse_args()
+
+    # 设置日志
+    config = Config()
+    setup_logging(config)
+
+    logging.info("AI需求收集工具启动")
+    logging.info(f"运行模式: {args.mode}")
+
+    if args.mode == 'test':
+        test_mode()
+        return
+
+    if args.task:
+        # 执行指定任务
+        if args.task == 'collect':
+            collect_data_job()
+        elif args.task == 'analyze':
+            analyze_demand_job()
+        elif args.task == 'email':
+            send_email_job()
+        elif args.task == 'full':
+            full_job()
+    else:
+        # 设置定时任务
+        setup_scheduler(config)
+        run_scheduler()
+
+if __name__ == '__main__':
+    main()

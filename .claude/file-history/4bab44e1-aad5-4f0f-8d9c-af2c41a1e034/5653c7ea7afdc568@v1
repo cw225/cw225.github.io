@@ -1,0 +1,37 @@
+{
+  "env": {
+    "ANTHROPIC_AUTH_TOKEN": "0c01de1c77f748cc8a40b15942c67627.Ae5NyxVymviPRwy0",
+    "ANTHROPIC_BASE_URL": "https://open.bigmodel.cn/api/anthropic",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "glm-4.5-air",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME": "glm-4.5-air",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-4.5-air[1M]",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL_NAME": "glm-4.5-air",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "glm-4.5-air",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL_NAME": "glm-4.5-air",
+    "ANTHROPIC_MODEL": "glm-4.5-air"
+  },
+  "includeCoAuthoredBy": false,
+  "permissions": {
+    "allow": [
+      "Bash(python run.py --test)",
+      "Bash(python run.py -h)",
+      "Bash(python -c \"import sys; sys.argv=['run.py', '--mode', 'test']; exec\\(open\\('run.py'\\).read\\(\\)\\)\")",
+      "Bash(python test_agents.py)",
+      "Bash(cd \"E:\\\\claude\\\\ai-demand-collector\" && mkdir -p data logs downloads)",
+      "Bash(python simple_test.py)",
+      "Bash(python -c ' *)",
+      "Bash(python run.py --task collect)",
+      "Bash(curl -I \"https://s.weibo.com/weibo?q=AI\")",
+      "Bash(python run.py --task analyze)",
+      "Bash(python run.py --task email)",
+      "Bash(python run.py --task full)",
+      "Read(//c/Users/陈鸿/.claude/skills/brainstorming/**)",
+      "Bash(cp -r \"C:\\\\Users\\\\陈鸿\\\\.claude\" \"E:\\\\claude\\\\\" && echo \"复制完成\")",
+      "Read(//c/Users/陈鸿/.claude/**)"
+    ],
+    "additionalDirectories": [
+      "E:\\claude\\ai-demand-collector\\data",
+      "C:\\Users\\陈鸿\\.claude"
+    ]
+  }
+}

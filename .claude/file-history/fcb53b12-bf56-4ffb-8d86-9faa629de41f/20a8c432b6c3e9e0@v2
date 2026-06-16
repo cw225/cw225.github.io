@@ -1,0 +1,118 @@
+"""
+简单记账Agent - 第一个AI Agent项目
+功能：基础的收入支出记录
+"""
+
+import json
+import os
+from datetime import datetime
+
+class SimpleAccountant:
+    """简单记账Agent"""
+
+    def __init__(self):
+        self.data_file = "transactions.json"
+        self.transactions = []
+        self.load_data()
+
+    def load_data(self):
+        """加载交易数据"""
+        if os.path.exists(self.data_file):
+            try:
+                with open(self.data_file, 'r', encoding='utf-8') as f:
+                    self.transactions = json.load(f)
+            except:
+                self.transactions = []
+
+    def save_data(self):
+        """保存交易数据"""
+        with open(self.data_file, 'w', encoding='utf-8') as f:
+            json.dump(self.transactions, f, ensure_ascii=False, indent=2)
+
+    def add_transaction(self, amount, description, category, transaction_type):
+        """添加交易记录"""
+        transaction = {
+            'id': len(self.transactions) + 1,
+            'date': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            'amount': amount,
+            'description': description,
+            'category': category,
+            'type': transaction_type  # 'income' 或 'expense'
+        }
+        self.transactions.append(transaction)
+        self.save_data()
+        return transaction
+
+    def show_transactions(self):
+        """显示所有交易记录"""
+        if not self.transactions:
+            print("暂无交易记录")
+            return
+
+        print("\n=== 交易记录 ===")
+        for trans in self.transactions:
+            type_text = "收入" if trans['type'] == 'income' else "支出"
+            print(f"{trans['date']} | {type_text} | {trans['category']} | {trans['amount']}元 | {trans['description']}")
+
+    def show_summary(self):
+        """显示收支摘要"""
+        income = sum(t['amount'] for t in self.transactions if t['type'] == 'income')
+        expense = sum(t['amount'] for t in self.transactions if t['type'] == 'expense')
+        balance = income - expense
+
+        print(f"\n=== 收支摘要 ===")
+        print(f"总收入: {income}元")
+        print(f"总支出: {expense}元")
+        print(f"余额: {balance}元")
+
+def main():
+    """主程序"""
+    accountant = SimpleAccountant()
+
+    print("=== 简单记账Agent ===")
+    print("1. 添加收入")
+    print("2. 添加支出")
+    print("3. 查看交易记录")
+    print("4. 查看收支摘要")
+    print("5. 退出")
+
+    while True:
+        choice = input("\n请选择操作 (1-5): ")
+
+        if choice == '1':
+            try:
+                amount = float(input("输入收入金额: "))
+                description = input("收入描述: ")
+                category = input("收入类别: ")
+
+                transaction = accountant.add_transaction(amount, description, category, 'income')
+                print(f"成功添加收入记录: {transaction['description']} - {amount}元")
+            except ValueError:
+                print("请输入有效的金额数字")
+
+        elif choice == '2':
+            try:
+                amount = float(input("输入支出金额: "))
+                description = input("支出描述: ")
+                category = input("支出类别: ")
+
+                transaction = accountant.add_transaction(amount, description, category, 'expense')
+                print(f"成功添加支出记录: {transaction['description']} - {amount}元")
+            except ValueError:
+                print("请输入有效的金额数字")
+
+        elif choice == '3':
+            accountant.show_transactions()
+
+        elif choice == '4':
+            accountant.show_summary()
+
+        elif choice == '5':
+            print("感谢使用！")
+            break
+
+        else:
+            print("无效选择，请重新输入")
+
+if __name__ == "__main__":
+    main()

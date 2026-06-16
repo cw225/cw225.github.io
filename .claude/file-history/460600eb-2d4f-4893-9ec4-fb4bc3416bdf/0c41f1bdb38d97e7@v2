@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+"""
+AI需求收集工具 - 运行脚本
+使用方法:
+    python run.py              # 正常运行，启动定时任务
+    python run.py --test       # 测试模式
+    python run.py --task full  # 立即执行完整任务
+"""
+
+import os
+import sys
+import subprocess
+
+def check_requirements():
+    """检查依赖是否安装"""
+    try:
+        import requests
+        import beautifulsoup4
+        import selenium
+        import pandas
+        import jieba
+        import schedule
+        import fake_useragent
+        print("✅ 所有依赖已安装")
+        return True
+    except ImportError as e:
+        print(f"❌ 缺少依赖: {e}")
+        print("请运行: pip install -r requirements.txt")
+        return False
+
+def setup_environment():
+    """设置环境"""
+    # 确保数据目录存在
+    os.makedirs("data", exist_ok=True)
+    os.makedirs("logs", exist_ok=True)
+    os.makedirs("downloads", exist_ok=True)
+
+    print("✅ 环境设置完成")
+
+def install_dependencies():
+    """安装依赖"""
+    print("正在安装依赖...")
+    subprocess.run([sys.executable, "-m", "pip", "install", "-r", "requirements.txt"])
+    print("✅ 依赖安装完成")
+
+def main():
+    print("=== AI需求收集工具 ===")
+    print()
+
+    # 检查依赖
+    if not check_requirements():
+        choice = input("是否自动安装依赖? (y/n): ")
+        if choice.lower() == 'y':
+            install_dependencies()
+        else:
+            print("请手动安装依赖: pip install -r requirements.txt")
+            return
+
+    # 设置环境
+    setup_environment()
+
+    # 导入主程序
+    from main import main as run_main
+
+    # 运行主程序
+    run_main()
+
+if __name__ == '__main__':
+    main()

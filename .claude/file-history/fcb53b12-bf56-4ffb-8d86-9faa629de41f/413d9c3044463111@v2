@@ -1,0 +1,223 @@
+"""
+AI Agent记账程序 - 引入Agent概念
+功能：使用AI Agent理解自然语言并执行记账操作
+"""
+
+import json
+import os
+import re
+from datetime import datetime
+
+class AgentAccountant:
+    """AI Agent记账师"""
+
+    def __init__(self):
+        self.data_file = "transactions.json"
+        self.transactions = []
+        self.load_data()
+
+        # Agent提示词
+        self.system_prompt = """
+你是专业的记账助手。用户会用自然语言描述他们的收入或支出，
+你需要理解并提取关键信息，然后记录到系统中。
+
+可用的类别：
+收入：工资、奖金、投资收益、兼职、其他收入
+支出：餐饮、交通、购物、娱乐、住房、医疗、教育、其他支出
+
+当用户说"查看记录"或"查看所有"时，显示所有交易记录。
+当用户说"查看统计"或"查看摘要"时，显示收支统计。
+当用户说"退出"或"再见"时，结束程序。
+
+对于其他描述，提取以下信息：
+- 金额：数字（元）
+- 类型：收入或支出
+- 描述：具体的收支内容
+- 类别：从上面可用的类别中选择最合适的
+
+如果没有明确金额，请询问。
+如果类别不明确，请询问。
+        """
+
+    def load_data(self):
+        """加载交易数据"""
+        if os.path.exists(self.data_file):
+            try:
+                with open(self.data_file, 'r', encoding='utf-8') as f:
+                    self.transactions = json.load(f)
+            except:
+                self.transactions = []
+
+    def save_data(self):
+        """保存交易数据"""
+        with open(self.data_file, 'w', encoding='utf-8') as f:
+            json.dump(self.transactions, f, ensure_ascii=False, indent=2)
+
+    def parse_user_input(self, user_input):
+        """
+        Agent能力：解析用户输入
+        这是Agent的核心功能，通过自然语言理解提取信息
+        """
+        user_input = user_input.strip()
+
+        # 处理命令
+        if user_input in ["查看记录", "查看所有", "显示所有"]:
+            return {"action": "show_all"}
+        elif user_input in ["查看统计", "查看摘要", "统计", "摘要"]:
+            return {"action": "show_summary"}
+        elif user_input in ["退出", "再见", "quit", "exit"]:
+            return {"action": "exit"}
+
+        # 使用正则表达式提取金额
+        amount_match = re.search(r'(\d+(?:\.\d{1,2})?)', user_input)
+        if not amount_match:
+            return {"action": "ask_amount"}
+
+        amount = float(amount_match.group(1))
+
+        # 判断是收入还是支出
+        if any(keyword in user_input for keyword in ["收入", "赚", "赚了", "得", "收到", "赚得", "获得"]):
+            trans_type = "income"
+        elif any(keyword in user_input for keyword in ["支出", "花", "花了", "付", "买了", "消费", "花费", "支出"]):
+            trans_type = "expense"
+        else:
+            return {"action": "ask_type"}
+
+        # 提取描述
+        # 移除金额相关内容
+        cleaned_text = re.sub(r'\d+(?:\.\d{1,2})?元?', '', user_input)
+        # 移除收入支出相关词汇
+        cleaned_text = re.sub(r'(收入|支出|花|花了|付|买了|消费|花费|支出|赚|赚了|赚得|收到|获得|得)', '', cleaned_text)
+        description = cleaned_text.strip()
+
+        if not description:
+            description = "未描述"
+
+        # 确定类别
+        category = self.determine_category(user_input, trans_type)
+
+        return {
+            "action": "add_transaction",
+            "amount": amount,
+            "type": trans_type,
+            "description": description,
+            "category": category
+        }
+
+    def determine_category(self, user_input, trans_type):
+        """Agent能力：确定交易类别"""
+        if trans_type == "income":
+            if any(keyword in user_input for keyword in ["工资", "薪水"]):
+                return "工资"
+            elif any(keyword in user_input for keyword in ["奖金", "奖"]):
+                return "奖金"
+            elif any(keyword in user_input for keyword in ["投资", "理财", "股票", "基金", "收益"]):
+                return "投资收益"
+            elif any(keyword in user_input for keyword in ["兼职", "副业"]):
+                return "兼职"
+            else:
+                return "其他收入"
+        else:  # expense
+            if any(keyword in user_input for keyword in ["餐饮", "吃饭", "午餐", "晚餐", "早餐", "外卖", "餐厅"]):
+                return "餐饮"
+            elif any(keyword in user_input for keyword in ["交通", "地铁", "公交", "打车", "出租车", "地铁", "公交", "打车", "出租车"]):
+                return "交通"
+            elif any(keyword in user_input for keyword in ["购物", "买", "超市", "商场", "淘宝", "京东"]):
+                return "购物"
+            elif any(keyword in user_input for keyword in ["娱乐", "电影", "游戏", "KTV", "唱歌"]):
+                return "娱乐"
+            elif any(keyword in user_input for keyword in ["住房", "房租", "房贷", "租房", "水电"]):
+                return "住房"
+            elif any(keyword in user_input for keyword in ["医疗", "看病", "医院", "药", "健康"]):
+                return "医疗"
+            elif any(keyword in user_input for keyword in ["教育", "培训", "课程", "学习"]):
+                return "教育"
+            else:
+                return "其他支出"
+
+    def add_transaction(self, amount, description, category, trans_type):
+        """添加交易记录"""
+        transaction = {
+            'id': len(self.transactions) + 1,
+            'date': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            'amount': amount,
+            'description': description,
+            'category': category,
+            'type': trans_type
+        }
+        self.transactions.append(transaction)
+        self.save_data()
+        return transaction
+
+    def show_transactions(self):
+        """显示所有交易记录"""
+        if not self.transactions:
+            print("\n暂无交易记录")
+            return
+
+        print("\n=== 交易记录 ===")
+        for trans in self.transactions:
+            type_text = "收入" if trans['type'] == 'income' else "支出"
+            print(f"{trans['date']} | {type_text} | {trans['category']} | {trans['amount']}元 | {trans['description']}")
+
+    def show_summary(self):
+        """显示收支摘要"""
+        income = sum(t['amount'] for t in self.transactions if t['type'] == 'income')
+        expense = sum(t['amount'] for t in self.transactions if t['type'] == 'expense')
+        balance = income - expense
+
+        print(f"\n=== 收支摘要 ===")
+        print(f"总收入: {income}元")
+        print(f"总支出: {expense}元")
+        print(f"余额: {balance}元")
+
+        if self.transactions:
+            print(f"\n交易笔数: {len(self.transactions)}")
+            print(f"平均支出: {expense/len([t for t in self.transactions if t['type']=='expense']):.2f}元")
+
+    def chat_with_user(self):
+        """Agent与用户对话"""
+        print("\n=== AI Agent记账助手 ===")
+        print("你可以用自然语言告诉我你的收支情况，例如：")
+        print("- 今天午餐花了25元")
+        print("- 收到了工资5000元")
+        print("- 查看所有记录")
+        print("- 查看统计")
+        print("- 退出")
+
+        while True:
+            user_input = input("\n请告诉我你的收支情况: ")
+
+            # Agent解析用户输入
+            parsed = self.parse_user_input(user_input)
+
+            if parsed["action"] == "show_all":
+                self.show_transactions()
+            elif parsed["action"] == "show_summary":
+                self.show_summary()
+            elif parsed["action"] == "exit":
+                print("感谢使用AI Agent记账助手！")
+                break
+            elif parsed["action"] == "ask_amount":
+                print("请问具体金额是多少元？")
+            elif parsed["action"] == "ask_type":
+                print("这是收入还是支出？")
+            elif parsed["action"] == "add_transaction":
+                transaction = self.add_transaction(
+                    parsed["amount"],
+                    parsed["description"],
+                    parsed["category"],
+                    parsed["type"]
+                )
+                type_text = "收入" if parsed["type"] == 'income' else "支出"
+                print(f"✅ 已记录{type_text}: {parsed['description']} - {parsed['amount']}元")
+            else:
+                print("抱歉，我没有理解您的意思。请换个方式描述。")
+
+def main():
+    """运行AI Agent记账程序"""
+    agent = AgentAccountant()
+    agent.chat_with_user()
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,61 @@
+import os
+from datetime import datetime
+
+# 配置文件
+class Config:
+    # 数据库配置
+    DB_PATH = "data/demands.db"
+
+    # 邮件配置（请替换为你的邮箱信息）
+    EMAIL_CONFIG = {
+        'smtp_server': 'smtp.qq.com',
+        'smtp_port': 587,
+        'sender_email': '3317284571@qq.com'
+        'email_password': 'dyxjplpqrjskdaej',  # 替换为你的QQ邮箱授权码
+        'recipients': ['your_email@qq.com']  # 接收邮件的地址
+    }
+
+    # 采集配置
+    COLLECTION_CONFIG = {
+        'collect_time': '08:00',  # 每天采集时间
+        'platforms': {
+            'weibo': {
+                'enabled': True,
+                'keywords': ['AI', '效率工具', '自动化', '创业', '搞钱'],
+                'max_pages': 5,
+                'delay': 5
+            },
+            'zhihu': {
+                'enabled': True,
+                'keywords': ['AI工具', '效率提升', '工作方法', '副业推荐'],
+                'max_pages': 5,
+                'delay': 5
+            },
+            'xiaohongshu': {
+                'enabled': True,
+                'keywords': ['AI', '效率工具', '自动化', '副业', '搞钱'],
+                'max_pages': 5,
+                'delay': 5
+            },
+            'douyin': {
+                'enabled': True,
+                'keywords': ['AI', 'ChatGPT', '自动化', '赚钱'],
+                'max_pages': 5,
+                'delay': 5
+            }
+        }
+    }
+
+    # 需求识别配置
+    DEMAND_CONFIG = {
+        'min_occurrence': 10,  # 最少出现次数
+        'similarity_threshold': 0.8  # 相似度阈值
+    }
+
+    # 日志配置
+    LOG_CONFIG = {
+        'level': 'INFO',
+        'file': 'logs/app.log',
+        'max_size': 10 * 1024 * 1024,  # 10MB
+        'backup_count': 5
+    }

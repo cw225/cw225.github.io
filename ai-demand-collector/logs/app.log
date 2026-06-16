@@ -1,0 +1,22 @@
+2026-06-11 12:00:03,262 - INFO - ==================================================
+2026-06-11 12:00:03,263 - INFO - 🤖 AI需求收集工具 - 智能分析版
+2026-06-11 12:00:03,263 - INFO - 启动时间: 2026-06-11 12:00:03
+2026-06-11 12:00:03,263 - INFO - 运行模式: normal
+2026-06-11 12:00:03,263 - INFO - ==================================================
+2026-06-11 12:00:03,264 - INFO - 
+2026-06-11 12:00:03,264 - INFO - 🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀
+2026-06-11 12:00:03,264 - INFO - 开始执行完整任务链 2026-06-11 12:00:03
+2026-06-11 12:00:03,264 - INFO - 🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀🚀
+2026-06-11 12:00:03,264 - ERROR - ❌ 完整任务执行失败: [WinError 5] 拒绝访问。: 'data'
+Traceback (most recent call last):
+  File "E:\claude\ai-demand-collector\main.py", line 155, in full_job
+    db = Database(config.DB_PATH)
+  File "E:\claude\ai-demand-collector\database.py", line 9, in __init__
+    self.ensure_db_exists()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "E:\claude\ai-demand-collector\database.py", line 14, in ensure_db_exists
+    os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen os>", line 228, in makedirs
+PermissionError: [WinError 5] 拒绝访问。: 'data'
+2026-06-11 12:00:04,427 - INFO - 邮件发送成功: 【AI需求收集错误】2026年06月11日

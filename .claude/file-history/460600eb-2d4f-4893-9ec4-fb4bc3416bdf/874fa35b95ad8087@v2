@@ -1,0 +1,282 @@
+import requests
+from bs4 import BeautifulSoup
+import time
+import random
+import re
+from fake_useragent import UserAgent
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import TimeoutException
+import logging
+from datetime import datetime
+
+class DataCollector:
+    def __init__(self, db):
+        self.db = db
+        self.ua = UserAgent()
+        self.session = requests.Session()
+        self.session.headers.update({
+            'User-Agent': self.ua.random,
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language': 'zh-CN,zh;q=0.8,en-US;q=0.5,en;q=0.3',
+            'Accept-Encoding': 'gzip, deflate',
+            'Connection': 'keep-alive',
+            'Upgrade-Insecure-Requests': '1'
+        })
+
+    def collect_weibo(self, keywords, max_pages=5):
+        """采集微博数据"""
+        logging.info("开始采集微博数据...")
+        all_data = []
+
+        for keyword in keywords:
+            for page in range(1, max_pages + 1):
+                try:
+                    url = f"https://s.weibo.com/weibo?q={keyword}&page={page}"
+                    response = self.session.get(url, timeout=10)
+
+                    if response.status_code == 200:
+                        soup = BeautifulSoup(response.text, 'html.parser')
+                        weibos = soup.find_all('div', class_='card-wrap')
+
+                        for weibo in weibos:
+                            content_elem = weibo.find('p', class_='txt')
+                            if content_elem:
+                                content = content_elem.get_text(strip=True)
+                                author_elem = weibo.find('a', class_='name')
+                                author = author_elem.get_text(strip=True) if author_elem else 'Unknown'
+
+                                all_data.append({
+                                    'platform': 'weibo',
+                                    'content': content,
+                                    'author': author,
+                                    'keyword': keyword
+                                })
+
+                        # 随机延迟
+                        time.sleep(random.uniform(3, 8))
+                    else:
+                        logging.warning(f"微博请求失败: {response.status_code}")
+
+                except Exception as e:
+                    logging.error(f"微博采集错误: {e}")
+                    continue
+
+        # 保存到数据库
+        for data in all_data:
+            self.db.add_raw_data(
+                platform=data['platform'],
+                content=data['content'],
+                author=data['author'],
+                publish_date=datetime.now()
+            )
+
+        logging.info(f"微博采集完成，共采集 {len(all_data)} 条数据")
+
+    def collect_zhihu(self, keywords, max_pages=5):
+        """采集知乎数据"""
+        logging.info("开始采集知乎数据...")
+        all_data = []
+
+        for keyword in keywords:
+            try:
+                url = f"https://www.zhihu.com/search?type=content&q={keyword}"
+                response = self.session.get(url, timeout=10)
+
+                if response.status_code == 200:
+                    soup = BeautifulSoup(response.text, 'html.parser')
+                    results = soup.find_all('div', class_='ContentItem')
+
+                    for result in results[:20]:  # 每页最多20条
+                        title_elem = result.find('h3', class_='ContentItem-title')
+                        if title_elem:
+                            title = title_elem.get_text(strip=True)
+
+                            # 获取回答内容
+                            answer_elem = result.find('div', class_='RichContent-inner')
+                            if answer_elem:
+                                content = answer_elem.get_text(strip=True)[:200]  # 只取前200字符
+
+                                author_elem = result.find('span', class_='UserLink-link')
+                                author = author_elem.get_text(strip=True) if author_elem else 'Unknown'
+
+                                all_data.append({
+                                    'platform': 'zhihu',
+                                    'content': f"{title}: {content}",
+                                    'author': author,
+                                    'keyword': keyword
+                                })
+
+                    # 随机延迟
+                    time.sleep(random.uniform(5, 10))
+
+                else:
+                    logging.warning(f"知乎请求失败: {response.status_code}")
+
+            except Exception as e:
+                logging.error(f"知乎采集错误: {e}")
+                continue
+
+        # 保存到数据库
+        for data in all_data:
+            self.db.add_raw_data(
+                platform=data['platform'],
+                content=data['content'],
+                author=data['author'],
+                publish_date=datetime.now()
+            )
+
+        logging.info(f"知乎采集完成，共采集 {len(all_data)} 条数据")
+
+    def collect_xiaohongshu(self, keywords, max_pages=5):
+        """采集小红书数据（需要selenium）"""
+        logging.info("开始采集小红书数据...")
+        all_data = []
+
+        # 使用Chrome浏览器
+        options = webdriver.ChromeOptions()
+        options.add_argument('--headless')  # 无头模式
+        options.add_argument('--disable-gpu')
+        options.add_argument('--no-sandbox')
+        options.add_argument('--disable-dev-shm-usage')
+        options.add_argument(f'--user-agent={self.ua.random}')
+
+        driver = webdriver.Chrome(options=options)
+
+        try:
+            for keyword in keywords:
+                for page in range(1, max_pages + 1):
+                    url = f"https://www.xiaohongshu.com/search_result?keyword={keyword}&page={page}"
+                    driver.get(url)
+
+                    # 等待页面加载
+                    time.sleep(random.uniform(5, 10))
+
+                    try:
+                        # 等待笔记加载
+                        notes = WebDriverWait(driver, 10).until(
+                            EC.presence_of_all_elements_located((By.CSS_SELECTOR, '.note-item'))
+                        )
+
+                        for note in notes:
+                            try:
+                                title_elem = note.find_element(By.CSS_SELECTOR, '.title')
+                                content_elem = note.find_element(By.CSS_SELECTOR, '.desc')
+
+                                if title_elem and content_elem:
+                                    title = title_elem.get_attribute('textContent').strip()
+                                    content = content_elem.get_attribute('textContent').strip()
+
+                                    all_data.append({
+                                        'platform': 'xiaohongshu',
+                                        'content': f"{title}: {content}",
+                                        'author': '小红书用户',
+                                        'keyword': keyword
+                                    })
+                            except:
+                                continue
+
+                        # 滚动到页面底部
+                        driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
+                        time.sleep(random.uniform(3, 6))
+
+                    except TimeoutException:
+                        logging.warning(f"小红书第{page}页加载超时")
+                        continue
+
+        except Exception as e:
+            logging.error(f"小红书采集错误: {e}")
+        finally:
+            driver.quit()
+
+        # 保存到数据库
+        for data in all_data:
+            self.db.add_raw_data(
+                platform=data['platform'],
+                content=data['content'],
+                author=data['author'],
+                publish_date=datetime.now()
+            )
+
+        logging.info(f"小红书采集完成，共采集 {len(all_data)} 条数据")
+
+    def collect_douyin(self, keywords, max_pages=5):
+        """采集抖音数据"""
+        logging.info("开始采集抖音数据...")
+        all_data = []
+
+        for keyword in keywords:
+            try:
+                # 抖音的搜索URL
+                url = f"https://www.douyin.com/search/{keyword}"
+                response = self.session.get(url, timeout=10)
+
+                if response.status_code == 200:
+                    soup = BeautifulSoup(response.text, 'html.parser')
+
+                    # 抖音的页面结构比较复杂，这里简化处理
+                    # 实际可能需要更复杂的解析或使用抖音API
+                    video_items = soup.find_all('div', class_='video-item')[:10]
+
+                    for item in video_items:
+                        title_elem = item.find('h3', class_='title')
+                        if title_elem:
+                            content = title_elem.get_text(strip=True)
+
+                            all_data.append({
+                                'platform': 'douyin',
+                                'content': content,
+                                'author': '抖音用户',
+                                'keyword': keyword
+                            })
+
+                    # 随机延迟
+                    time.sleep(random.uniform(5, 10))
+
+                else:
+                    logging.warning(f"抖音请求失败: {response.status_code}")
+
+            except Exception as e:
+                logging.error(f"抖音采集错误: {e}")
+                continue
+
+        # 保存到数据库
+        for data in all_data:
+            self.db.add_raw_data(
+                platform=data['platform'],
+                content=data['content'],
+                author=data['author'],
+                publish_date=datetime.now()
+            )
+
+        logging.info(f"抖音采集完成，共采集 {len(all_data)} 条数据")
+
+    def collect_all(self):
+        """采集所有平台数据"""
+        config = config.COLLECTION_CONFIG
+
+        if config['platforms']['weibo']['enabled']:
+            self.collect_weibo(
+                config['platforms']['weibo']['keywords'],
+                config['platforms']['weibo']['max_pages']
+            )
+
+        if config['platforms']['zhihu']['enabled']:
+            self.collect_zhihu(
+                config['platforms']['zhihu']['keywords'],
+                config['platforms']['zhihu']['max_pages']
+            )
+
+        if config['platforms']['xiaohongshu']['enabled']:
+            self.collect_xiaohongshu(
+                config['platforms']['xiaohongshu']['keywords'],
+                config['platforms']['xiaohongshu']['max_pages']
+            )
+
+        if config['platforms']['douyin']['enabled']:
+            self.collect_douyin(
+                config['platforms']['douyin']['keywords'],
+                config['platforms']['douyin']['max_pages']
+            )

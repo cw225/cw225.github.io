@@ -1,0 +1,176 @@
+import jieba
+import re
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+import pandas as pd
+import logging
+from collections import Counter
+
+class DemandAnalyzer:
+    def __init__(self, db):
+        self.db = db
+        self.stopwords = self._load_stopwords()
+
+    def _load_stopwords(self):
+        """加载停用词"""
+        # 基础停用词列表
+        stopwords = {
+            '的', '了', '和', '是', '在', '我', '有', '和', '就', '不', '人', '都', '一', '个', '上', '也', '很', '到', '说', '要', '去', '你', '会', '着', '没有', '看', '好', '自己', '这', '那', '它', '他', '她', '们', '所', '以', '为', '可以', '这个', '那个', '什么', '怎么', '为什么', '哪里', '什么时候', '怎么样', '多少', '哪些', '第', '几', '哪', '谁', '什么', '怎么', '为什么', '哪里', '何时', '如何', '怎样'
+        }
+        return stopwords
+
+    def preprocess_text(self, text):
+        """文本预处理"""
+        # 去除特殊字符和数字
+        text = re.sub(r'[^\w\s一-鿿]', ' ', text)
+        # 去除多余空格
+        text = re.sub(r'\s+', ' ', text).strip()
+        # 中文分词
+        words = jieba.cut(text)
+        # 去除停用词
+        words = [w for w in words if len(w) > 1 and w not in self.stopwords]
+        return ' '.join(words)
+
+    def analyze_demands(self):
+        """分析需求"""
+        logging.info("开始分析需求...")
+
+        # 获取最近的原始数据
+        raw_data = self.db.get_raw_data(limit=1000)
+
+        if not raw_data:
+            logging.warning("没有原始数据可以分析")
+            return []
+
+        # 预处理文本
+        processed_texts = []
+        for item in raw_data:
+            processed = self.preprocess_text(item['content'])
+            if processed:
+                processed_texts.append({
+                    'original': item['content'],
+                    'processed': processed,
+                    'platform': item['platform']
+                })
+
+        if not processed_texts:
+            logging.warning("没有有效的文本可以分析")
+            return []
+
+        # 计算TF-IDF
+        try:
+            corpus = [text['processed'] for text in processed_texts]
+            vectorizer = TfidfVectorizer(max_features=1000)
+            tfidf_matrix = vectorizer.fit_transform(corpus)
+
+            # 计算相似度
+            similarity_matrix = cosine_similarity(tfidf_matrix)
+
+            # 聚类相似的需求
+            demands = self._cluster_demands(processed_texts, similarity_matrix, vectorizer)
+
+            # 计算商业价值评分
+            demands = self._calculate_scores(demands)
+
+            # 保存到数据库
+            for demand in demands:
+                platforms = demand.get('platforms', [])
+                if platforms:
+                    platform_str = str(platforms)
+                    original_content = demand.get('original_text', '')
+                    score = demand.get('score', 0)
+
+                    self.db.add_demand(
+                        normalized_content=demand['normalized_content'],
+                        original_content=original_content,
+                        platform=platform_str,
+                        score=score
+                    )
+
+            logging.info(f"需求分析完成，共识别出 {len(demands)} 个需求")
+            return demands
+
+        except Exception as e:
+            logging.error(f"需求分析错误: {e}")
+            return []
+
+    def _cluster_demands(self, processed_texts, similarity_matrix, vectorizer, threshold=0.7):
+        """聚类相似的需求"""
+        clusters = []
+        visited = set()
+
+        for i, text in enumerate(processed_texts):
+            if i in visited:
+                continue
+
+            # 找到相似的文本
+            similar_indices = []
+            for j in range(len(processed_texts)):
+                if similarity_matrix[i][j] >= threshold and i != j:
+                    similar_indices.append(j)
+
+            # 创建簇
+            cluster_indices = [i] + similar_indices
+            visited.update(cluster_indices)
+
+            # 合并文本
+            cluster_texts = [processed_texts[idx] for idx in cluster_indices]
+            normalized_content = self._merge_similar_texts(cluster_texts)
+
+            # 收集平台信息
+            platforms = list(set([t['platform'] for t in cluster_texts]))
+            original_texts = [t['original'] for t in cluster_texts]
+
+            clusters.append({
+                'normalized_content': normalized_content,
+                'original_text': original_texts[0],  # 取第一个作为代表
+                'count': len(cluster_indices),
+                'platforms': platforms,
+                'similarity_score': max(similarity_matrix[i])
+            })
+
+        return clusters
+
+    def _merge_similar_texts(self, texts):
+        """合并相似的文本"""
+        # 简单的合并策略：取最长的文本
+        longest_text = max(texts, key=lambda x: len(x['processed']))
+        return longest_text['processed']
+
+    def _calculate_scores(self, demands):
+        """计算商业价值评分"""
+        for demand in demands:
+            score = 0
+
+            # 基于频率的评分
+            score += min(demand['count'] * 0.1, 10)  # 最多10分
+
+            # 基于平台多样性的评分
+            platform_count = len(demand['platforms'])
+            score += min(platform_count * 0.5, 5)  # 最多5分
+
+            # 基于相似度的评分
+            score += min(demand['similarity_score'] * 10, 5)  # 最多5分
+
+            # 基于关键词的评分
+            keywords = ['AI', '效率', '自动化', '创业', '赚钱', '工具']
+            for keyword in keywords:
+                if keyword in demand['normalized_content']:
+                    score += 0.5
+
+            demand['score'] = round(score, 2)
+
+        # 按评分排序
+        demands.sort(key=lambda x: x['score'], reverse=True)
+
+        return demands
+
+    def get_top_demands(self, limit=30):
+        """获取高频需求"""
+        repeated_demands = self.db.get_repeated_demands()
+
+        # 按出现次数排序
+        sorted_demands = sorted(repeated_demands, key=lambda x: x['occurrence_count'], reverse=True)
+
+        # 只取前limit个
+        return sorted_demands[:limit]

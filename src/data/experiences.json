@@ -1,0 +1,30 @@
+[
+  {
+    "date": "2023 - 至今",
+    "title": "LINDA STUDIO",
+    "subtitle": "独立设计师",
+    "description": "为数字领域的客户打造品牌标识、编辑设计和视觉叙事。将传统设计原则与未来美学相融合。",
+    "icon": "briefcase"
+  },
+  {
+    "date": "2021 - 2023",
+    "title": "某创意机构",
+    "subtitle": "高级设计师",
+    "description": "领导财富500强客户的设计项目，开发全面的品牌系统和数字体验，突破创意边界。",
+    "icon": "building"
+  },
+  {
+    "date": "2019 - 2021",
+    "title": "某出版品牌",
+    "subtitle": "视觉设计师",
+    "description": "为领先出版品牌设计编辑布局、书籍封面和营销材料。专注于排版和视觉叙事。",
+    "icon": "book-open"
+  },
+  {
+    "date": "2015 - 2019",
+    "title": "某美术学院",
+    "subtitle": "视觉传达设计",
+    "description": "视觉传达设计学士学位。专注于实验性排版、数字艺术和交互设计。",
+    "icon": "graduation-cap"
+  }
+]
