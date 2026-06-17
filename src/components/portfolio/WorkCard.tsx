@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Video } from 'lucide-react';
 import type { PortfolioItem } from '../../types';
 
 interface WorkCardProps {
@@ -13,84 +13,108 @@ function getImagePath(path: string): string {
 }
 
 export default function WorkCard({ work, index }: WorkCardProps) {
-  const colors = ['cyber-cyan', 'cyber-pink', 'cyber-purple', 'cyber-yellow'];
+  const colors = ['surreal-accent-1', 'surreal-accent-2', 'surreal-accent-3', 'surreal-accent-4'];
   const colorClass = colors[index % colors.length];
   const hexColor = {
-    'cyber-cyan': '#00ffff',
-    'cyber-pink': '#ff00ff',
-    'cyber-purple': '#9d00ff',
-    'cyber-yellow': '#ffff00',
+    'surreal-accent-1': '#ff6b9d',
+    'surreal-accent-2': '#c084fc',
+    'surreal-accent-3': '#22d3ee',
+    'surreal-accent-4': '#facc15',
   }[colorClass];
+
+  const isSocial = work.type === 'social';
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
+      transition={{ duration: 0.6, delay: index * 0.1 }}
       className="group relative"
     >
-      <div className="cyber-card p-1 overflow-hidden cyber-glow-hover">
-        <div className="cyber-card-corner cyber-card-corner-tl" />
-        <div className="cyber-card-corner cyber-card-corner-tr" />
-        <div className="cyber-card-corner cyber-card-corner-bl" />
-        <div className="cyber-card-corner cyber-card-corner-br" />
-        <div className="cyber-scan-overlay" />
-        
-        <div className="relative aspect-square overflow-hidden cyber-card-inner">
+      <div className="surreal-card overflow-hidden">
+        <div className="relative aspect-square overflow-hidden">
           <motion.img
             src={getImagePath(work.thumbnail)}
             alt={work.title}
             className="w-full h-full object-cover"
-            whileHover={{ scale: 1.1 }}
-            transition={{ duration: 0.5 }}
+            whileHover={{ scale: 1.15 }}
+            transition={{ duration: 0.7 }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-cyber-bg via-transparent to-transparent opacity-70" />
+          <div className="absolute inset-0 bg-gradient-to-t from-surreal-bg via-surreal-bg/20 to-transparent" />
+          
+          {isSocial && (
+            <motion.div
+              className="absolute inset-0 flex items-center justify-center bg-surreal-bg/60"
+              initial={{ opacity: 0 }}
+              whileHover={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <div className="w-20 h-20 rounded-full border-2 border-surreal-accent-4 flex items-center justify-center bg-surreal-accent-4/20">
+                <Video className="text-surreal-accent-4" size={40} />
+              </div>
+            </motion.div>
+          )}
+
           <motion.div
-            className={`absolute inset-0 border border-${colorClass}/30`}
-            whileHover={{ borderColor: hexColor, boxShadow: `0 0 25px ${hexColor}, 0 0 50px ${hexColor}` }}
-            transition={{ duration: 0.3 }}
+            className="absolute inset-0 border-2 border-transparent group-hover:border-surreal-accent-2/50 transition-colors"
+            whileHover={{ boxShadow: `0 0 30px ${hexColor}40` }}
           />
-          <div className="absolute top-2 left-2 px-2 py-1 bg-cyber-bg/90 border border-cyber-cyan/50">
-            <span className="font-mono text-xs text-cyber-cyan">0x{String(index).padStart(2, '0')}</span>
+
+          <div className="absolute top-4 left-4">
+            <span className="font-mono text-xs text-surreal-accent-4 tracking-wider bg-surreal-bg/80 px-3 py-1 rounded-full">
+              {work.year}
+            </span>
           </div>
+
           <motion.div
-            className={`absolute top-2 right-2 w-8 h-8 flex items-center justify-center bg-${colorClass}/20 border border-${colorClass}/50`}
-            whileHover={{ scale: 1.3, rotate: 45 }}
+            className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-surreal-bg/80 border border-surreal-accent-2/30"
+            whileHover={{ scale: 1.3, rotate: 90 }}
             transition={{ duration: 0.3 }}
           >
-            <ExternalLink className={`text-${colorClass}`} size={16} />
+            <ExternalLink className="text-surreal-accent-2" size={18} />
           </motion.div>
-          <div className={`absolute bottom-0 left-0 right-0 h-1 bg-${colorClass}/50`}>
+
+          <motion.div
+            className={`absolute bottom-0 left-0 right-0 h-1 bg-surreal-accent-2/30`}
+          >
             <motion.div
-              className={`h-full bg-${colorClass}`}
+              className={`h-full bg-gradient-to-r from-surreal-accent-1 via-surreal-accent-2 to-surreal-accent-3`}
               initial={{ width: 0 }}
               whileInView={{ width: '100%' }}
               viewport={{ once: true }}
               transition={{ duration: 1, delay: index * 0.1 + 0.3 }}
-              style={{ boxShadow: `0 0 10px ${hexColor}` }}
+              style={{ boxShadow: '0 0 15px rgba(192, 132, 252, 0.5)' }}
             />
-          </div>
+          </motion.div>
         </div>
         
-        <div className="p-6 cyber-card-inner">
+        <div className="p-6">
           <div className="flex items-center justify-between mb-3">
-            <span className="font-mono text-cyber-yellow text-xs tracking-wider">
-              [{work.year}]
-            </span>
-            <span className={`px-3 py-1 bg-${colorClass}/20 border border-${colorClass}/50 text-${colorClass} text-xs font-semibold`}>
-              {work.type.toUpperCase()}
+            <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+              isSocial 
+                ? 'bg-surreal-accent-4/20 border-surreal-accent-4/50 text-surreal-accent-4' 
+                : 'bg-surreal-accent-2/20 border-surreal-accent-2/50 text-surreal-accent-2'
+            }`}>
+              {isSocial ? '社交平台' : '项目作品'}
             </span>
           </div>
-          <h3 className={`font-orbitron text-lg font-bold text-cyber-text mb-2 group-hover:text-${colorClass} transition-colors`}>
-            <span className={`text-${colorClass}`}>&lt;</span>
+          <h3 className="font-cormorant text-xl font-bold text-surreal-text mb-2 group-hover:text-surreal-accent-2 transition-colors">
             {work.title}
-            <span className={`text-${colorClass}`}>/&gt;</span>
           </h3>
-          <p className="text-cyber-text-secondary text-sm line-clamp-2">
+          <p className="text-surreal-text-secondary text-sm line-clamp-2">
             {work.description}
           </p>
         </div>
+
+        <motion.div
+          className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-surreal-accent-1/80 blur-md"
+          animate={{ 
+            scale: [1, 1.5, 1],
+            opacity: [0.5, 0.8, 0.5]
+          }}
+          transition={{ duration: 3, repeat: Infinity }}
+        />
       </div>
     </motion.div>
   );

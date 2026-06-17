@@ -11,78 +11,96 @@ export default function FeaturedWork() {
   const featuredWorks = portfolioData.slice(0, 2);
 
   return (
-    <section className="relative z-10 py-20 bg-cyber-bg-secondary/50">
+    <section className="relative z-10 py-24 surreal-gradient-bg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <span className="font-mono text-cyber-cyan text-sm tracking-widest">// 精选作品</span>
-          <h2 className="font-orbitron text-4xl md:text-5xl font-bold text-cyber-text mt-4">
-            <span className="text-shadow-neon-cyan">最新</span>{' '}
-            <span className="text-cyber-pink text-shadow-neon-pink">项目</span>
+          <span className="font-mono text-surreal-accent-2 text-sm tracking-widest">// 精选梦境</span>
+          <h2 className="font-cormorant text-4xl md:text-6xl font-bold mt-6">
+            <span className="text-gradient-surreal">最新</span>{' '}
+            <span className="text-surreal-text">作品</span>
           </h2>
+          <p className="text-surreal-text-secondary mt-6 max-w-2xl mx-auto">
+            探索我最近在梦境与现实之间创造的项目
+          </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 gap-8">
+        <div className="grid md:grid-cols-2 gap-12">
           {featuredWorks.map((work, index) => (
             <motion.div
               key={work.title}
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.2 }}
+              transition={{ duration: 0.6, delay: index * 0.2 }}
               className="group relative"
             >
-              <div className="cyber-card p-1 overflow-hidden cyber-glow-hover">
-                <div className="cyber-card-corner cyber-card-corner-tl" />
-                <div className="cyber-card-corner cyber-card-corner-tr" />
-                <div className="cyber-card-corner cyber-card-corner-bl" />
-                <div className="cyber-card-corner cyber-card-corner-br" />
-                <div className="cyber-scan-overlay" />
-                <div className="relative aspect-[16/10] overflow-hidden cyber-card-inner">
+              <div className="surreal-card overflow-hidden">
+                <div className="relative aspect-[16/10] overflow-hidden">
                   <motion.img
                     src={getImagePath(work.thumbnail)}
                     alt={work.title}
                     className="w-full h-full object-cover"
-                    whileHover={{ scale: 1.1 }}
-                    transition={{ duration: 0.5 }}
+                    whileHover={{ scale: 1.15 }}
+                    transition={{ duration: 0.7 }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-cyber-bg via-transparent to-transparent opacity-80" />
-                  <div className="absolute inset-0 border border-cyber-cyan/30 group-hover:border-cyber-cyan group-hover:shadow-neon-cyan transition-all duration-300" />
-                  <div className="absolute top-2 right-2 px-2 py-1 bg-cyber-bg/80 border border-cyber-cyan/50">
-                    <span className="font-mono text-xs text-cyber-cyan">0x{index.toString(16).toUpperCase()}</span>
+                  <div className="absolute inset-0 bg-gradient-to-t from-surreal-bg via-surreal-bg/20 to-transparent" />
+                  <motion.div
+                    className="absolute inset-0 border-2 border-transparent"
+                    whileHover={{ 
+                      borderColor: 'rgba(192, 132, 252, 0.5)',
+                      boxShadow: '0 0 30px rgba(192, 132, 252, 0.3)'
+                    }}
+                  />
+                  <div className="absolute top-4 right-4">
+                    <span className="font-mono text-xs text-surreal-accent-4 tracking-wider bg-surreal-bg/80 px-3 py-1 rounded-full">
+                      {work.year}
+                    </span>
                   </div>
                 </div>
-                <div className="p-6 cyber-card-inner">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="font-mono text-cyber-yellow text-xs tracking-wider">
-                      [{work.year}]
-                    </span>
-                    <span className="px-3 py-1 bg-cyber-purple/20 border border-cyber-purple/50 text-cyber-purple text-xs font-semibold">
-                      {work.type.toUpperCase()}
+                
+                <div className="p-8">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-surreal-accent-2/20 border border-surreal-accent-2/50 text-surreal-accent-2">
+                      精选作品
                     </span>
                   </div>
-                  <h3 className="font-orbitron text-xl font-bold text-cyber-text mb-2 group-hover:text-cyber-cyan transition-colors">
-                    <span className="text-cyber-cyan text-shadow-neon-cyan">[</span>
+                  <h3 className="font-cormorant text-2xl font-bold text-surreal-text mb-3 group-hover:text-surreal-accent-2 transition-colors">
                     {work.title}
-                    <span className="text-cyber-cyan text-shadow-neon-cyan">]</span>
                   </h3>
-                  <p className="text-cyber-text-secondary text-sm mb-4 line-clamp-2">
+                  <p className="text-surreal-text-secondary text-sm mb-6 line-clamp-2">
                     {work.description}
                   </p>
                   <motion.a
                     href={work.url}
-                    className="inline-flex items-center text-cyber-cyan font-rajdhani font-semibold group/link"
-                    whileHover={{ x: 5 }}
+                    className="inline-flex items-center text-surreal-accent-1 font-space-grotesk font-semibold group/link"
+                    whileHover={{ x: 8 }}
                   >
-                    &gt; 查看详情
-                    <ArrowRight className="ml-2 transition-transform group-hover/link:translate-x-1" size={18} />
+                    <span className="text-surreal-accent-2">&gt;</span> 探索详情
+                    <motion.div
+                      animate={{ x: [0, 5, 0] }}
+                      transition={{ duration: 1, repeat: Infinity }}
+                    >
+                      <ArrowRight className="ml-2" size={18} />
+                    </motion.div>
                   </motion.a>
                 </div>
+
+                <motion.div
+                  className="absolute -bottom-4 -left-4 w-12 h-12 rounded-full bg-surreal-accent-1/30 blur-xl"
+                  animate={{ scale: [1, 1.5, 1], opacity: [0.3, 0.5, 0.3] }}
+                  transition={{ duration: 4, repeat: Infinity }}
+                />
+                <motion.div
+                  className="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-surreal-accent-2/30 blur-xl"
+                  animate={{ scale: [1.5, 1, 1.5], opacity: [0.3, 0.5, 0.3] }}
+                  transition={{ duration: 5, repeat: Infinity }}
+                />
               </div>
             </motion.div>
           ))}
@@ -93,16 +111,21 @@ export default function FeaturedWork() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="text-center mt-12"
+          className="text-center mt-16"
         >
           <motion.a
             href="#portfolio"
-            className="cyber-btn inline-flex items-center px-8 py-3 bg-transparent border border-cyber-pink text-cyber-pink font-rajdhani text-lg font-semibold hover:bg-cyber-pink hover:text-cyber-bg transition-all duration-300"
+            className="surreal-btn inline-flex items-center px-10 py-4 text-surreal-text font-space-grotesk text-lg font-semibold rounded-full"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
             查看全部作品
-            <ArrowRight className="ml-2" size={20} />
+            <motion.div
+              animate={{ x: [0, 5, 0] }}
+              transition={{ duration: 1, repeat: Infinity }}
+            >
+              <ArrowRight className="ml-3" size={20} />
+            </motion.div>
           </motion.a>
         </motion.div>
       </div>

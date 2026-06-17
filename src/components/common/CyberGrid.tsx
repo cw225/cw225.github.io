@@ -17,35 +17,69 @@ export default function CyberGrid() {
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*CYBER';
-    const charArray = chars.split('');
-    const fontSize = 14;
-    const columns = canvas.width / fontSize;
-    const drops: number[] = [];
+    const particles: Array<{
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      size: number;
+      opacity: number;
+      color: string;
+    }> = [];
 
-    for (let i = 0; i < columns; i++) {
-      drops[i] = Math.random() * -100;
+    const colors = ['#ff6b9d', '#c084fc', '#22d3ee', '#facc15'];
+
+    for (let i = 0; i < 80; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: (Math.random() - 0.5) * 0.5,
+        size: Math.random() * 2 + 1,
+        opacity: Math.random() * 0.5 + 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      });
     }
 
     const draw = () => {
-      ctx.fillStyle = 'rgba(10, 10, 15, 0.05)';
+      ctx.fillStyle = 'rgba(15, 10, 30, 0.03)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.fillStyle = '#00ffff';
-      ctx.font = `${fontSize}px "Share Tech Mono"`;
+      particles.forEach((particle, index) => {
+        particle.x += particle.vx;
+        particle.y += particle.vy;
 
-      for (let i = 0; i < drops.length; i++) {
-        const text = charArray[Math.floor(Math.random() * charArray.length)];
-        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (particle.x < 0 || particle.x > canvas.width) particle.vx *= -1;
+        if (particle.y < 0 || particle.y > canvas.height) particle.vy *= -1;
 
-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-          drops[i] = 0;
-        }
-        drops[i]++;
-      }
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+        ctx.fillStyle = particle.color;
+        ctx.globalAlpha = particle.opacity;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        particles.forEach((otherParticle, otherIndex) => {
+          if (index === otherIndex) return;
+          const dx = particle.x - otherParticle.x;
+          const dy = particle.y - otherParticle.y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+
+          if (distance < 120) {
+            ctx.beginPath();
+            ctx.moveTo(particle.x, particle.y);
+            ctx.lineTo(otherParticle.x, otherParticle.y);
+            ctx.strokeStyle = particle.color;
+            ctx.globalAlpha = (120 - distance) / 120 * 0.2;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        });
+      });
     };
 
-    const interval = setInterval(draw, 50);
+    const interval = setInterval(draw, 30);
     return () => {
       clearInterval(interval);
       window.removeEventListener('resize', resizeCanvas);
@@ -54,9 +88,8 @@ export default function CyberGrid() {
 
   return (
     <div className="fixed inset-0 pointer-events-none z-0">
-      <div className="absolute inset-0 bg-grid-pattern opacity-30" />
-      <canvas ref={canvasRef} className="absolute inset-0 opacity-20" />
-      <div className="scan-line" />
+      <div className="absolute inset-0 bg-gradient-to-b from-surreal-accent-2/5 via-transparent to-surreal-accent-1/5" />
+      <canvas ref={canvasRef} className="absolute inset-0" />
     </div>
   );
 }

@@ -1,34 +1,56 @@
 [
   {
-    "title": "CIRCA 品牌识别系统",
-    "description": "为未来科技初创公司打造的完整品牌识别系统。采用霓虹色彩搭配几何字体设计。",
-    "thumbnail": "./images/project1.png",
-    "type": "project",
-    "url": "#",
-    "year": "2024"
+    "title": "B站主页",
+    "description": "我的B站个人主页",
+    "thumbnail": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=bilibili%20logo%20surreal%20digital%20art%20blue%20glowing%20abstract%20background&image_size=square",
+    "type": "platform",
+    "url": "https://space.bilibili.com/3546383525087813",
+    "year": "2023",
+    "platform": "bilibili"
   },
   {
-    "title": "SLOW 季刊设计",
-    "description": "探索数字极简主义与正念科技使用的独立季刊编辑设计。",
-    "thumbnail": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cyberpunk%20magazine%20editorial%20design%20futuristic%20typography%20neon%20colors%20digital%20art&image_size=landscape_4_3",
-    "type": "project",
-    "url": "#",
-    "year": "2024"
+    "title": "抖音主页",
+    "description": "我的抖音个人主页",
+    "thumbnail": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=douyin%20tiktok%20logo%20surreal%20digital%20art%20red%20glowing%20abstract%20background&image_size=square",
+    "type": "platform",
+    "url": "https://www.douyin.com/user/MS4wLjABAAAArInuQujBe9aedoevNncQuDQh078H_ztRAZSoYl1tvh0ALcmCS5ELex105T5K0YaM?from_tab_name=main",
+    "year": "2023",
+    "platform": "douyin"
   },
   {
-    "title": "霓虹城市海报系列",
-    "description": "庆祝城市夜生活与数字文化的赛博朋克风格海报系列。",
-    "thumbnail": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cyberpunk%20city%20poster%20neon%20lights%20night%20cityscape%20futuristic%20digital%20art&image_size=landscape_4_3",
-    "type": "project",
-    "url": "#",
-    "year": "2023"
+    "title": "创意视频1",
+    "description": "最新创作的创意视频",
+    "thumbnail": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=creative%20video%20cover%20art%20surreal%20dreamy%20purple%20blue%20abstract&image_size=square",
+    "type": "video",
+    "url": "https://space.bilibili.com/3546383525087813",
+    "year": "2026",
+    "platform": "bilibili"
   },
   {
-    "title": "数字现实艺术展",
-    "description": "探索虚拟与物理现实边界的沉浸式数字艺术展览视觉标识。",
-    "thumbnail": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cyberpunk%20digital%20art%20exhibition%20immersive%20virtual%20reality%20neon%20installation&image_size=landscape_4_3",
-    "type": "project",
-    "url": "#",
-    "year": "2023"
+    "title": "创意视频2",
+    "description": "技术分享视频",
+    "thumbnail": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=technology%20video%20cover%20futuristic%20cyberpunk%20neon%20lights&image_size=square",
+    "type": "video",
+    "url": "https://space.bilibili.com/3546383525087813",
+    "year": "2026",
+    "platform": "bilibili"
+  },
+  {
+    "title": "短视频1",
+    "description": "抖音创意短视频",
+    "thumbnail": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=short%20video%20cover%20vibrant%20colors%20creative%20artistic%20dynamic&image_size=square",
+    "type": "video",
+    "url": "https://www.douyin.com/user/MS4wLjABAAAArInuQujBe9aedoevNncQuDQh078H_ztRAZSoYl1tvh0ALcmCS5ELex105T5K0YaM?from_tab_name=main",
+    "year": "2026",
+    "platform": "douyin"
+  },
+  {
+    "title": "短视频2",
+    "description": "生活记录视频",
+    "thumbnail": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=daily%20life%20video%20cover%20warm%20colors%20dreamy%20nostalgic&image_size=square",
+    "type": "video",
+    "url": "https://www.douyin.com/user/MS4wLjABAAAArInuQujBe9aedoevNncQuDQh078H_ztRAZSoYl1tvh0ALcmCS5ELex105T5K0YaM?from_tab_name=main",
+    "year": "2026",
+    "platform": "douyin"
   }
 ]

@@ -4,13 +4,14 @@ export interface Experience {
   subtitle: string;
   description: string;
   icon: string;
+  image: string;
 }
 
 export interface PortfolioItem {
   title: string;
   description: string;
   thumbnail: string;
-  type: 'project' | 'bilibili' | 'douyin';
+  type: 'project' | 'social';
   url: string;
   year: string;
 }

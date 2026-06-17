@@ -4,7 +4,7 @@ import tsconfigPaths from "vite-tsconfig-paths";
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/cyber-portal/',
+  base: '/cw225.github.io/',
   build: {
     sourcemap: 'hidden',
   },
@@ -13,6 +13,6 @@ export default defineConfig({
     tsconfigPaths()
   ],
   define: {
-    __BASE_PATH__: JSON.stringify('/cyber-portal/')
+    __BASE_PATH__: JSON.stringify('/cw225.github.io/')
   }
 })

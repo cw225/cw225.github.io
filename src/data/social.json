@@ -1,22 +1,12 @@
 [
   {
-    "name": "Instagram",
-    "icon": "instagram",
-    "url": "#"
+    "name": "B站",
+    "icon": "video",
+    "url": "https://space.bilibili.com/3546383525087813"
   },
   {
-    "name": "Behance",
-    "icon": "behance",
-    "url": "#"
-  },
-  {
-    "name": "小红书",
-    "icon": "dribbble",
-    "url": "#"
-  },
-  {
-    "name": "Github",
-    "icon": "github",
-    "url": "#"
+    "name": "抖音",
+    "icon": "music",
+    "url": "https://www.douyin.com/user/MS4wLjABAAAArInuQujBe9aedoevNncQuDQh078H_ztRAZSoYl1tvh0ALcmCS5ELex105T5K0YaM?from_tab_name=main"
   }
 ]

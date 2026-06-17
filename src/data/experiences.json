@@ -1,30 +1,34 @@
 [
   {
-    "date": "2023 - 至今",
-    "title": "LINDA STUDIO",
-    "subtitle": "独立设计师",
-    "description": "为数字领域的客户打造品牌标识、编辑设计和视觉叙事。将传统设计原则与未来美学相融合。",
-    "icon": "briefcase"
+    "date": "2023.09",
+    "title": "初入大学",
+    "subtitle": "西华大学 · 机械电子工程",
+    "description": "踏入西华大学校门，开启了我的机械电子工程之旅。在这充满创新氛围的校园里，我开始探索机械设计与电子技术的奥秘，从工程制图到单片机原理，每一步都充满了挑战与惊喜。",
+    "icon": "graduation-cap",
+    "image": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=surreal%20university%20campus%20first%20day%20student%20dreamy%20atmosphere%20floating%20books%20digital%20art%20purple%20pink%20sunset&image_size=landscape_4_3"
   },
   {
-    "date": "2021 - 2023",
-    "title": "某创意机构",
-    "subtitle": "高级设计师",
-    "description": "领导财富500强客户的设计项目，开发全面的品牌系统和数字体验，突破创意边界。",
-    "icon": "building"
+    "date": "2023.10",
+    "title": "加入社团",
+    "subtitle": "青创社团",
+    "description": "加入了学校的青创社团，在这里遇到了一群充满创业热情的伙伴。从创意构思到项目落地，我们一起参加各类创新创业活动，开阔了视野，也培养了团队协作能力。",
+    "icon": "building",
+    "image": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=surreal%20startup%20club%20creative%20workspace%20students%20brainstorming%20futuristic%20innovation%20hub%20glowing%20ideas%20purple%20cyan&image_size=landscape_4_3"
   },
   {
-    "date": "2019 - 2021",
-    "title": "某出版品牌",
-    "subtitle": "视觉设计师",
-    "description": "为领先出版品牌设计编辑布局、书籍封面和营销材料。专注于排版和视觉叙事。",
-    "icon": "book-open"
+    "date": "2025",
+    "title": "课设大赛",
+    "subtitle": "六足机器人设计",
+    "description": "带领团队参加课程设计大赛，设计并制作了一台六足仿生机器人。通过三个月的努力，从机械结构设计到控制系统编程，最终获得三等奖，这是对我们团队能力的肯定。",
+    "icon": "briefcase",
+    "image": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=surreal%20hexapod%20robot%20competition%20award%20ceremony%20futuristic%20technology%20glowing%20lights%20trophy%20purple%20gold&image_size=landscape_4_3"
   },
   {
-    "date": "2015 - 2019",
-    "title": "某美术学院",
-    "subtitle": "视觉传达设计",
-    "description": "视觉传达设计学士学位。专注于实验性排版、数字艺术和交互设计。",
-    "icon": "graduation-cap"
+    "date": "2026",
+    "title": "Agent之路",
+    "subtitle": "AI智能体学习",
+    "description": "对Agent智能体产生浓厚兴趣，开始深入学习人工智能和大语言模型技术。从Prompt Engineering到智能体架构设计，我在这片充满无限可能的领域中不断探索，追求技术的边界。",
+    "icon": "book-open",
+    "image": "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=surreal%20AI%20agent%20digital%20brain%20neural%20network%20floating%20data%20particles%20futuristic%20technology%20cyberpunk%20purple%20cyan&image_size=landscape_4_3"
   }
 ]
