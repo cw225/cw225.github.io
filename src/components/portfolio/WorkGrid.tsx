@@ -153,7 +153,6 @@ export default function WorkGrid() {
                             : 'bg-surreal-accent-2/90'
                         }`}
                         whileHover={{ scale: 1.3 }}
-                        transition={{ duration: 0.3 }}
                         animate={{ scale: [1, 1.1, 1] }}
                         transition={{ duration: 2, repeat: Infinity }}
                         style={{ boxShadow: isBilibili ? '0 0 30px rgba(59,130,246,0.8)' : isDouyin ? '0 0 30px rgba(239,68,68,0.8)' : '0 0 30px rgba(192, 132, 252, 0.8)' }}

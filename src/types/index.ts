@@ -11,9 +11,10 @@ export interface PortfolioItem {
   title: string;
   description: string;
   thumbnail: string;
-  type: 'project' | 'social';
+  type: 'project' | 'social' | 'video' | 'platform';
   url: string;
   year: string;
+  platform?: 'bilibili' | 'douyin';
 }
 
 export interface SocialLink {
